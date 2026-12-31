@@ -1,0 +1,26 @@
+name: H3000 Catalina
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/h3000.yml']
+jobs:
+  mac:
+    runs-on: macos-15-intel
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "10.15"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: lemus-dev/lemus
+          ref: ev-fx-3000-v0.1.3
+          submodules: recursive
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
+      - run: cmake --build build --parallel 4 --target plugin_h3000_VST3
+      - run: |
+          P=$(find build -type d -name "*.vst3" | grep -i 3000 | head -1)
+          codesign --force --deep -s - "$P"
+          ditto -c -k --keepParent "$P" H3000.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: H3000-Catalina
+          path: H3000.zip
