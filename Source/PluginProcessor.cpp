@@ -5,7 +5,7 @@
 
 namespace {
 struct RomSpec { const char* name; size_t bytes; uint32_t crc; };
-constexpr std::array<RomSpec,8> kRoms {{{
+constexpr std::array<RomSpec,8> kRoms {{
  {"OPSYS_2.17_ROM1.U53",65536,0x6255d577},{"H3500_1.0_ROM2.U252",262144,0x2e8cbb2a},
  {"215031-A_5D00_ROM3-22.U253",262144,0x93cb49d4},{"215033-A_A500_ROM4.U251",131072,0xff83faca},
  {"PROMSL1A.U113",32,0x4685a4a5},{"PROMSL1B.U114",32,0xb0afd675},{"PROMSL2A.U123",32,0x72023f23},{"PROMSL3A.U133",32,0x499d9c67}}};

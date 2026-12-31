@@ -53,8 +53,8 @@ void PichonH3500AudioProcessorEditor::paint(juce::Graphics& g){
     // LCD panel
     g.setColour(juce::Colour(0xff252b30));g.fillRoundedRectangle(juce::Rectangle<float>(145,88,555,116),5.0f);g.setColour(trim);g.drawRoundedRectangle(juce::Rectangle<float>(145,88,555,116),5.0f,1.3f);
     g.setColour(juce::Colour(0xff050b09));g.fillRoundedRectangle(juce::Rectangle<float>(162,101,520,86),3.0f);g.setColour(juce::Colour(0xff375b43));g.drawRoundedRectangle(juce::Rectangle<float>(162,101,520,86),3.0f,1.0f);
-    g.setColour(lcd);g.setFont(juce::Font("Menlo",16.0f));g.drawText("PICHON H3500     PROGRAM "+juce::String(selectedProgram),178,111,480,22,juce::Justification::left);
-    g.setFont(juce::Font("Menlo",13.0f));g.drawText(selectedFunction,178,139,480,20,juce::Justification::left);g.setFont(juce::Font("Menlo",11.0f));g.drawText(status.substring(0,75),178,162,490,18,juce::Justification::left);
+    g.setColour(lcd);g.setFont(juce::Font("Menlo",16.0f,juce::Font::plain));g.drawText("PICHON H3500     PROGRAM "+juce::String(selectedProgram),178,111,480,22,juce::Justification::left);
+    g.setFont(juce::Font("Menlo",13.0f,juce::Font::plain));g.drawText(selectedFunction,178,139,480,20,juce::Justification::left);g.setFont(juce::Font("Menlo",11.0f,juce::Font::plain));g.drawText(status.substring(0,75),178,162,490,18,juce::Justification::left);
     // Soft-key legends and control area
     g.setColour(juce::Colour(0xffaeb6bd));g.setFont(11.0f);g.drawText("FUNCTION SELECT",275,213,180,15,juce::Justification::centred);g.drawText("PROGRAM",780,95,120,16,juce::Justification::centred);
     // Encoder graphic
