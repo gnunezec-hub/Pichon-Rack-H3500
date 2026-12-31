@@ -1,0 +1,18 @@
+name: Compilar VST3
+on: [push, workflow_dispatch]
+jobs:
+  mac:
+    runs-on: macos-15-intel
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "10.15"
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash BUILD_CATALINA.command
+      - run: |
+          cd build/PichonH3500_artefacts/Release/VST3
+          codesign --force --deep -s - "Pichon Rack H3500.vst3"
+          ditto -c -k --keepParent "Pichon Rack H3500.vst3" "$GITHUB_WORKSPACE/PichonH3500-VST3.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PichonH3500-VST3
+          path: PichonH3500-VST3.zip
