@@ -1,0 +1,24 @@
+name: H3500 Tranilaudio
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/tranil.yml']
+jobs:
+  mac:
+    runs-on: macos-15-intel
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "10.15"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Tranilaudio/H3500_plugin
+      - run: cmake -S plugin -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
+      - run: cmake --build build --config Release --parallel 4
+      - run: |
+          P=$(find build -type d -name "*.vst3" | head -1)
+          codesign --force --deep -s - "$P"
+          ditto -c -k --keepParent "$P" Tranil.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: H3500-Tranil
+          path: Tranil.zip
