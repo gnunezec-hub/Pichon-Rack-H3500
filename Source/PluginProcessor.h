@@ -24,7 +24,8 @@ public:
     juce::AudioProcessorValueTreeState parameters;
 private:
     struct DelayLine { std::vector<float> data; size_t pos=0; void init(size_t n){data.assign(n,0.f);pos=0;} float read(size_t d) const { if(data.empty()) return 0; d=juce::jlimit<size_t>(1,d,data.size()-1); return data[(pos+data.size()-d)%data.size()]; } void write(float x){data[pos]=x;pos=(pos+1)%data.size();} };
-    std::array<DelayLine,2> chorus, echo;
+    std::array<DelayLine,2> chorus, echo, pitch;
+    double pitchPhase[2] { 0.0, 0.0 };
     std::array<std::array<DelayLine,2>,4> comb;
     std::array<DelayLine,2> allpass;
     double sampleRate=44100.0; double lfoPhase=0.0;

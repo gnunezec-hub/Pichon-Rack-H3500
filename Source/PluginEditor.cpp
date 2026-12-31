@@ -19,14 +19,16 @@ PichonH3500AudioProcessorEditor::PichonH3500AudioProcessorEditor(PichonH3500Audi
     addAndMakeVisible(loadButton); addAndMakeVisible(bypass); addAndMakeVisible(statusLabel);
     statusLabel.setColour(juce::Label::textColourId, lcd); statusLabel.setJustificationType(juce::Justification::centredLeft);
     addAndMakeVisible(soft1); addAndMakeVisible(soft2); addAndMakeVisible(soft3); addAndMakeVisible(soft4);
-    auto bindSoft = [this](juce::TextButton& b, const juce::String& s) { addAndMakeVisible(b); b.onClick=[this,s]{chooseFunction(s);}; };
-    bindSoft(soft1,"PITCH / MODULATION"); bindSoft(soft2,"STEREO CHORUS"); bindSoft(soft3,"STEREO DELAY"); bindSoft(soft4,"HALL REVERB");
+    auto bindSoft = [this](juce::TextButton& b, const juce::String& s, int index) { addAndMakeVisible(b); b.onClick=[this,s,index]{processor.parameters.getParameter("mode")->setValueNotifyingHost((float)index/3.0f);chooseFunction(s);}; };
+    bindSoft(soft1,"PITCH / MODULATION",0); bindSoft(soft2,"STEREO CHORUS",1); bindSoft(soft3,"STEREO DELAY",2); bindSoft(soft4,"HALL REVERB",3);
     for (int i=0;i<4;++i) { addAndMakeVisible(programButtons[i]); programButtons[i].onClick=[this,i]{selectedProgram=i+1;status="PROGRAM "+juce::String(selectedProgram)+" SELECTED";repaint();}; }
     loadButton.onClick=[this]{
         chooser=std::make_unique<juce::FileChooser>("Select the folder containing the eight H3500 ROM images",juce::File{},"");
         chooser->launchAsync(juce::FileBrowserComponent::openMode|juce::FileBrowserComponent::canSelectDirectories,[this](const juce::FileChooser& fc){auto f=fc.getResult();if(f.isDirectory()){status=processor.loadRomFolder(f);statusLabel.setText(status,juce::dontSendNotification);}repaint();});
     };
     aBypass=std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(p.parameters,"bypass",bypass);
+    const char* names[]={"PITCH / MODULATION","STEREO CHORUS","STEREO DELAY","HALL REVERB"};
+    selectedFunction=names[juce::jlimit(0,3,(int)*p.parameters.getRawParameterValue("mode"))];
     statusLabel.setText(status,juce::dontSendNotification);
 }
 void PichonH3500AudioProcessorEditor::setupKnob(juce::Slider& s,const juce::String& name){
@@ -38,7 +40,7 @@ void PichonH3500AudioProcessorEditor::chooseFunction(const juce::String& s){sele
 void PichonH3500AudioProcessorEditor::resized(){
     loadButton.setBounds(46,500,170,32); bypass.setBounds(235,501,100,28); statusLabel.setBounds(355,501,700,28);
     juce::TextButton* soft[]={&soft1,&soft2,&soft3,&soft4}; for(int i=0;i<4;++i)soft[i]->setBounds(260+i*78,230,66,30);
-    for(int i=0;i<4;++i)programButtons[i].setBounds(785+(i%2)*48,125+(i/2)*43,38,32);
+    for(int i=0;i<4;++i)programButtons[i].setBounds(808+(i%2)*48,125+(i/2)*43,38,32);
     juce::Slider* ss[]={&mix,&mod,&rate,&delay,&feedback,&decay,&width};
     for(int i=0;i<7;++i)ss[i]->setBounds(42+i*148,350,132,130);
 }
@@ -56,12 +58,14 @@ void PichonH3500AudioProcessorEditor::paint(juce::Graphics& g){
     g.setColour(lcd);g.setFont(juce::Font("Menlo",16.0f,juce::Font::plain));g.drawText("PICHON H3500     PROGRAM "+juce::String(selectedProgram),178,111,480,22,juce::Justification::left);
     g.setFont(juce::Font("Menlo",13.0f,juce::Font::plain));g.drawText(selectedFunction,178,139,480,20,juce::Justification::left);g.setFont(juce::Font("Menlo",11.0f,juce::Font::plain));g.drawText(status.substring(0,75),178,162,490,18,juce::Justification::left);
     // Soft-key legends and control area
-    g.setColour(juce::Colour(0xffaeb6bd));g.setFont(11.0f);g.drawText("FUNCTION SELECT",275,213,180,15,juce::Justification::centred);g.drawText("PROGRAM",780,95,120,16,juce::Justification::centred);
+    g.setColour(juce::Colour(0xffaeb6bd));g.setFont(11.0f);g.drawText("FUNCTION SELECT",275,213,180,15,juce::Justification::centred);g.drawText("PROGRAM",795,95,120,16,juce::Justification::centred);
     // Encoder graphic
-    g.setColour(juce::Colour(0xff090a0c));g.fillEllipse(735,112,76,76);g.setColour(trim);g.drawEllipse(735,112,76,76,2.0f);g.setColour(juce::Colour(0xffd0d3d6));g.drawLine(773,120,773,135,3.0f);g.setColour(juce::Colour(0xffaeb6bd));g.setFont(10.0f);g.drawText("VALUE",740,192,68,14,juce::Justification::centred);
+    g.setColour(juce::Colour(0xff090a0c));g.fillEllipse(715,112,76,76);g.setColour(trim);g.drawEllipse(715,112,76,76,2.0f);g.setColour(juce::Colour(0xffd0d3d6));g.drawLine(753,120,753,135,3.0f);g.setColour(juce::Colour(0xffaeb6bd));g.setFont(10.0f);g.drawText("VALUE",720,192,68,14,juce::Justification::centred);
     // Numeric keypad and red power-style accent
-    for(int i=0;i<12;++i){int x=900+(i%3)*42,y=96+(i/3)*34;g.setColour(juce::Colour(0xffdeded8));g.fillRoundedRectangle((float)x,(float)y,30,25,3.0f);g.setColour(juce::Colour(0xff22252a));g.setFont(11.0f);g.drawText(i==11?"ENT":juce::String((i+1)%10),x,y+2,30,20,juce::Justification::centred);}
+    for(int i=0;i<12;++i){int x=900+(i%3)*42,y=96+(i/3)*34;g.setColour(juce::Colour(0xffdeded8));g.fillRoundedRectangle((float)x,(float)y,30,25,3.0f);g.setColour(juce::Colour(0xff22252a));g.setFont(11.0f);g.drawText(i==11?juce::String("ENT"):i==10?juce::String("0"):i==9?juce::String("."):juce::String(i+1),x,y+2,30,20,juce::Justification::centred);}
     g.setColour(juce::Colour(0xffd94b40));g.fillRoundedRectangle(1035,220,28,26,4.0f);g.setColour(juce::Colour(0xffe2e4e8));g.setFont(10.0f);g.drawText("POWER",1023,250,52,14,juce::Justification::centred);
     g.setColour(juce::Colour(0xff3b4147));g.drawLine(38,300,1080,300,1.0f);g.setColour(green);g.setFont(13.0f);g.drawText("DSP PARAMETERS",43,312,220,20,juce::Justification::left);
+    const char* knobNames[]={"MIX","DEPTH","RATE","DELAY ms","FEEDBACK","HALL DECAY","WIDTH"};
+    g.setColour(juce::Colour(0xffd6d8dc));g.setFont(12.0f);for(int i=0;i<7;++i)g.drawText(knobNames[i],42+i*148,334,132,15,juce::Justification::centred);
     g.setColour(juce::Colour(0xff777f87));g.setFont(10.0f);g.drawText("INDEPENDENT STEREO DSP ENGINE  |  ROM CHECK VALIDATES FILES ONLY",350,548,700,14,juce::Justification::centredRight);
 }
