@@ -12,6 +12,34 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Tranilaudio/H3500_plugin
+      - name: Apariencia rack
+        run: |
+          cat > skin.py <<'EOF'
+          p='plugin/resources/H3500_editor.html'
+          s=open(p,encoding='utf-8').read()
+          css='''<style>
+          main{grid-template-columns:230px 1fr}
+          #lib{display:none}
+          .brand{letter-spacing:.1em}
+          .face{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;padding:28px 34px;color:#222;background:linear-gradient(#c9c7c0,#a9a79f);border:3px solid #6d6b65;border-radius:8px}
+          .face:before{content:"PICHON RACK  ·  MODEL H3500";grid-column:1/-1;font-weight:800;letter-spacing:.15em}
+          .screen{position:relative;border:10px solid #1d1f1c;border-radius:4px;background:#000}
+          .screen:after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:#5c9e16;mix-blend-mode:screen;pointer-events:none}
+          .knob{background:#161616;border:3px solid #444;border-radius:7px}
+          .knobs,.knobs *{color:#222}
+          .knobs .knob{color:#fff}
+          .side{display:flex;flex-direction:row;align-items:center;gap:20px}
+          .btns{display:flex;flex-direction:column;gap:6px;order:1}
+          .btns button{background:#1b1b1b;color:#eee;border:2px solid #555;border-radius:3px;font-size:11px}
+          .wheel{order:2;width:150px;height:150px;border-radius:50%;border:9px solid #e8e6df;background-color:#0c0c0c;box-shadow:0 4px 12px #0008}
+          .hint{display:none}
+          .face .lcd{color:#333}
+          </style></head>'''
+          assert '</head>' in s
+          s=s.replace('</head>',css,1)
+          open(p,'w',encoding='utf-8').write(s)
+          EOF
+          python3 skin.py
       - run: cmake -S plugin -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
       - run: cmake --build build --config Release --parallel 4
       - run: |
