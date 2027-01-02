@@ -12,31 +12,57 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Tranilaudio/H3500_plugin
-      - name: Apariencia rack
+      - name: Apariencia Pichon
         run: |
           cat > skin.py <<'EOF'
           p='plugin/resources/H3500_editor.html'
           s=open(p,encoding='utf-8').read()
           css='''<style>
-          main{grid-template-columns:230px 1fr}
+          main{grid-template-columns:210px 1fr}
           #lib{display:none}
-          .brand{letter-spacing:.1em}
-          .face{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;padding:28px 34px;color:#222;background:linear-gradient(#c9c7c0,#a9a79f);border:3px solid #6d6b65;border-radius:8px}
-          .face:before{content:"PICHON RACK  ·  MODEL H3500";grid-column:1/-1;font-weight:800;letter-spacing:.15em}
-          .screen{position:relative;border:10px solid #1d1f1c;border-radius:4px;background:#000}
-          .screen:after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:#5c9e16;mix-blend-mode:screen;pointer-events:none}
-          .knob{background:#161616;border:3px solid #444;border-radius:7px}
-          .knobs,.knobs *{color:#222}
-          .knobs .knob{color:#fff}
-          .side{display:flex;flex-direction:row;align-items:center;gap:20px}
-          .btns{display:flex;flex-direction:column;gap:6px;order:1}
-          .btns button{background:#1b1b1b;color:#eee;border:2px solid #555;border-radius:3px;font-size:11px}
-          .wheel{order:2;width:150px;height:150px;border-radius:50%;border:9px solid #e8e6df;background-color:#0c0c0c;box-shadow:0 4px 12px #0008}
+          #centre{container-type:inline-size}
+          .face{display:flex;flex-wrap:nowrap;align-items:center;gap:14px;position:relative;padding:34px 26px 22px;color:#1c1c1c;background:linear-gradient(#cfcdc6,#aeaca4);border:3px solid #77756e;border-radius:6px}
+          .face:before{content:"PICHON RACK  \\00B7  MODEL H3500";position:absolute;top:9px;left:26px;font-weight:800;letter-spacing:.16em;font-size:13px}
+          .face>div:first-child{flex:1 1 0}
+          .screen{position:relative;border:9px solid #1c1e1a;border-radius:4px;background:#000}
+          .screen canvas{display:block;width:100%}
+          .screen:after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:#79c21c;mix-blend-mode:screen;pointer-events:none}
+          .knobs{margin-top:8px;color:#1c1c1c}
+          .knobs *{color:#1c1c1c}
+          .knobs .knob{width:38px;height:32px;border-radius:4px;background:#161616;border:2px solid #4a4a4a;color:#fff}
+          .side{display:flex;flex-direction:row;align-items:center;gap:14px;flex:none}
+          .btns{display:flex;flex-direction:column;gap:4px}
+          .btns button{background:#191919;color:#eee;border:2px solid #555;border-radius:3px;font-size:10px;min-height:24px;width:82px;padding:0}
+          .wheel{width:120px;height:120px;flex:none;border-radius:50%;border:8px solid #e9e7e0;background-color:#0b0b0b;box-shadow:0 4px 10px #0007}
           .hint{display:none}
-          .face .lcd{color:#333}
+          .face .lcd{display:none}
+          #pad{display:grid;grid-template-columns:repeat(3,32px);gap:4px;flex:none}
+          #pad button{background:#ebe9e0;color:#111;border:1px solid #777;border-radius:3px;min-height:26px;padding:0;font-weight:700}
+          #pad output{grid-column:1/-1;font:700 13px monospace;text-align:center;background:#222;color:#9dff5a;border-radius:3px;min-height:20px}
+          @container (max-width:900px){.face{flex-wrap:wrap}.face>div:first-child{flex-basis:100%}}
           </style></head>'''
-          assert '</head>' in s
+          js='''<script>
+          (function(){
+           var face=document.querySelector('.face'),pad=document.createElement('div'),n='';
+           pad.id='pad';var out=document.createElement('output');pad.appendChild(out);
+           ['1','2','3','4','5','6','7','8','9','C','0','ENT'].forEach(function(k){
+            var b=document.createElement('button');b.type='button';b.textContent=k;
+            b.onclick=function(){
+             if(k==='C'){n='';}
+             else if(k==='ENT'){
+              var hit=Array.prototype.find.call(document.querySelectorAll('#plist .pi'),function(e){var x=e.querySelector('.n');return x&&x.textContent.trim()===n;});
+              if(hit){hit.click();hit.scrollIntoView({block:'nearest'});n='';}else{n='';out.textContent='NO';return;}
+             } else {n=(n+k).slice(-3);}
+             out.textContent=n;
+            };
+            pad.appendChild(b);
+           });
+           face.appendChild(pad);
+          })();
+          </script></body>'''
+          assert '</head>' in s and '</body>' in s
           s=s.replace('</head>',css,1)
+          i=s.rfind('</body>');s=s[:i]+js+s[i+7:]
           open(p,'w',encoding='utf-8').write(s)
           EOF
           python3 skin.py
